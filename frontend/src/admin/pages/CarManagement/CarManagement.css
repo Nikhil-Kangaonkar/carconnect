@@ -1,0 +1,138 @@
+.car-management {
+  background: #ffffff;
+  padding: 24px;
+  border-radius: 12px;
+  overflow-x: auto;
+}
+
+.car-management h2 {
+  margin-bottom: 20px;
+  font-size: 22px;
+  color: #1f2937;
+}
+
+/* EMPTY STATE */
+.empty-state {
+  text-align: center;
+  color: #6b7280;
+  padding: 40px 0;
+  font-size: 15px;
+}
+
+/* TABLE */
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #e5e7eb;
+  vertical-align: middle;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-table th {
+  background: #f9fafb;
+  font-weight: 600;
+  color: #374151;
+}
+
+.admin-table tr:hover {
+  background: #f3f4f6;
+}
+
+/* CAR / OWNER INFO */
+.car-info,
+.owner-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.car-info span,
+.owner-info span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* STATUS */
+.status {
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.status.approved {
+  color: #16a34a;
+}
+
+.status.pending {
+  color: #f59e0b;
+}
+
+/* BUTTONS */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn.edit {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.btn.remove {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.btn:hover {
+  opacity: 0.9;
+}
+
+/* COLUMN WIDTHS (Optional for alignment) */
+.admin-table th:nth-child(1),
+.admin-table td:nth-child(1) {
+  width: 25%;
+}
+
+.admin-table th:nth-child(2),
+.admin-table td:nth-child(2) {
+  width: 35%;
+}
+
+.admin-table th:nth-child(3),
+.admin-table td:nth-child(3) {
+  width: 15%;
+}
+
+.admin-table th:nth-child(4),
+.admin-table td:nth-child(4) {
+  width: 25%;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .car-management {
+    padding: 16px;
+  }
+
+  .admin-table th,
+  .admin-table td {
+    padding: 10px 12px;
+  }
+}

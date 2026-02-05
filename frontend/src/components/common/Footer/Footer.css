@@ -1,0 +1,138 @@
+.footer {
+  background-color: #1f1f1f;
+  color: #f5f5f5;
+  padding: 30px 40px;
+  padding-top: 50px;
+  font-family: 'Arial', Helvetica, sans-serif;
+}
+
+.footer a {
+  color: #f5f5f5;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.footer a:hover {
+  color: #ff7a59;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px;
+  justify-content: space-between;
+}
+
+.footer__about {
+  flex: 1 1 250px;
+  min-width: 250px;
+}
+
+.footer__logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.footer__logo img {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.footer__title {
+  font-size: 24px;
+  font-weight: bold;
+  color: #ffffff;
+}
+
+.footer__description {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #cccccc;
+}
+
+.footer__nav {
+  flex: 1 1 150px;
+  min-width: 150px;
+}
+
+.footer__nav h3 {
+  font-size: 18px;
+  margin-bottom: 15px;
+  color: #ffffff;
+}
+
+.footer__nav ul {
+  list-style: none;
+  padding: 0;
+}
+
+.footer__nav li {
+  margin-bottom: 10px;
+}
+
+.footer__contact {
+  flex: 1 1 200px;
+  min-width: 200px;
+}
+
+.footer__contact h3 {
+  font-size: 18px;
+  margin-bottom: 15px;
+  color: #ffffff;
+}
+
+.footer__contact ul {
+  list-style: none;
+  padding: 0;
+}
+
+.footer__contact li {
+  margin-bottom: 10px;
+}
+
+.footer__copyright {
+  width: 100%;
+  text-align: center;
+  margin-top: 40px;
+  font-size: 0.85rem;
+  color: #bbbbbb;
+  border-top: 1px solid #333333;
+  padding-top: 15px;
+  letter-spacing: 0.5px;
+}
+
+@media screen and (max-width: 900px) {
+  .footer {
+    flex-direction: column;
+    gap: 40px;
+    padding: 40px 20px;
+  }
+
+  .footer__about,
+  .footer__nav,
+  .footer__contact {
+    min-width: 100%;
+  }
+
+  .footer__logo {
+    justify-content: center;
+  }
+
+  .footer__description {
+    text-align: center;
+  }
+
+  .footer__nav h3,
+  .footer__contact h3 {
+    text-align: center;
+  }
+
+  .footer__nav li,
+  .footer__contact li {
+    text-align: center;
+  }
+}

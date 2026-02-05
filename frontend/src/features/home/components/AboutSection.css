@@ -1,0 +1,67 @@
+/* components/AboutSection.css */
+.about-section {
+    padding: 60px 24px;
+    background-color: #f8f9fa;
+}
+
+.about-container {
+    display: flex;
+    align-items: center;
+    gap: 70px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.about-text {
+    flex: 1;
+}
+
+.about-text h2 {
+    font-size: 32px;
+    margin-bottom: 20px;
+    color: #1a1a1a;
+}
+
+.about-text p {
+    font-size: 16px;
+    color: #555;
+    margin-bottom: 12px;
+}
+
+.about-image {
+    flex: 1;
+}
+
+.about-image img {
+    width: 60%;
+    border-radius: 20px;
+    object-fit: cover;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+}
+
+@media screen and (max-width: 900px) {
+    .about-container {
+        display: flex;
+        flex-direction: column-reverse;
+        align-items: center;
+        justify-content: center;
+        gap: 40px;
+    }
+
+    .about-text h2 {
+        font-size: 28px;
+        text-align: center;
+    }
+
+    .about-image {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+    }
+
+    .about-image img {
+        max-width: 100%;
+        height: auto;
+    }
+}
