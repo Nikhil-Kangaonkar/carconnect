@@ -6,7 +6,6 @@ import axios from "axios";
 
 const Register = () => {
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(false);
 
   const [formData, setFormData] = useState({
     userName: "",
@@ -52,9 +51,10 @@ const Register = () => {
     };
 
     try {
-      setLoading(true);
-
-      const response = await axios.post("http://localhost:8080/api/auth/register", payload);
+      const response = await axios.post(
+        "http://localhost:8080/api/auth/register",
+        payload
+      );
 
       alert(response.data.message || "Registration successful");
       navigate("/login");
@@ -66,8 +66,6 @@ const Register = () => {
       } else {
         alert("Server not reachable");
       }
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -106,10 +104,9 @@ const Register = () => {
             onChange={handleChange}
           />
 
-          <button type="submit" disabled={loading} className="signUp-btn">
-            {loading ? "Registering..." : "Sign Up"}
+          <button type="submit" className="signUp-btn">
+            Sign Up
           </button>
-
         </form>
 
         <p>
