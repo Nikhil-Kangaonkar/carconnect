@@ -3,87 +3,117 @@ import { Link } from "react-router-dom";
 import AuthLayout from "../../../components/layouts/AuthLayout";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 
 const SignIn = () => {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const navigate = useNavigate();
 
+  const [formData, setFormData] = useState({
+    email: "",
+    password: "",
+  });
+
+  // Handle input change
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  // Validation
   const validate = () => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    if (!email.trim()) {
+    if (!formData.email.trim()) {
       alert("Email cannot be empty");
       return false;
     }
 
-    if (!emailRegex.test(email.trim())) {
-      alert("Please enter a valid email address");
+    if (!emailRegex.test(formData.email.trim())) {
+      alert("Please enter a valid email");
       return false;
     }
 
-    if (!password.trim()) {
+    if (!formData.password.trim()) {
       alert("Password cannot be empty");
       return false;
     }
 
-    if (password.length < 8) {
-      alert("Password must be at least 8 characters long");
+    if (formData.password.length < 8) {
+      alert("Password must be at least 8 characters");
       return false;
     }
 
     return true;
   };
 
-  const handleLogin = (e) => {
+  // Handle Login
+  const handleLogin = async (e) => {
     e.preventDefault();
 
     if (!validate()) return;
 
-    localStorage.setItem("isLoggedIn", "true");
-    localStorage.setItem("token", "fake-jwt-token");
-    localStorage.setItem("role", "user");
+    const payload = {
+      email: formData.email.trim(),
+      password: formData.password,
+    };
 
-    alert("Login successful");
-    navigate("/home");
+    try {
+      const response = await axios.post(
+        "http://localhost:8080/api/auth/login",
+        payload,
+      );
+
+      // Save data from backend
+      localStorage.setItem("token", response.data.token);
+      localStorage.setItem("userName", response.data.userName);
+      localStorage.setItem("email", response.data.email);
+      localStorage.setItem("role", response.data.role);
+
+      alert("Login successful");
+      navigate("/home");
+    } catch (error) {
+      console.error(error);
+
+      if (error.response) {
+        alert(error.response.data.message || "Invalid credentials");
+      } else {
+        alert("Server not reachable");
+      }
+    }
   };
 
   return (
     <AuthLayout>
       <div className="signin">
-        <h1>Sign In</h1>
+        <h1>Login</h1>
 
         <form onSubmit={handleLogin}>
           <input
             type="email"
+            name="email"
             placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
+            value={formData.email}
+            onChange={handleChange}
           />
 
           <input
             type="password"
+            name="password"
             placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
+            value={formData.password}
+            onChange={handleChange}
           />
 
-          <button
-            type="submit"
-            className="signIn-btn"
-            disabled={!email || !password}
-          >
-            Sign In
+          <button type="submit" className="signIn-btn">
+            Login
           </button>
         </form>
 
         <p>
-          Don't have an account?{" "}
-          <Link to="/register" className="Register">
-            Register
-          </Link>
+          Don't have an account? <Link to="/register">Register</Link>
         </p>
       </div>
     </AuthLayout>

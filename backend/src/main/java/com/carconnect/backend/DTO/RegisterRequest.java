@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class RegisterRequest {
 
-     @NotBlank(message = "User Name is required")
+    @NotBlank(message = "User Name is required")
     private String userName;
 
     @NotBlank(message = "Email is required")
