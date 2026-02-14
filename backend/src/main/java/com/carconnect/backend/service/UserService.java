@@ -8,6 +8,7 @@ import com.carconnect.backend.DTO.LoginResponse;
 import com.carconnect.backend.DTO.RegisterRequest;
 import com.carconnect.backend.config.JwtUtil;
 import com.carconnect.backend.exception.DuplicateResourceException;
+import com.carconnect.backend.exception.ResourceNotFoundException;
 import com.carconnect.backend.model.User;
 import com.carconnect.backend.repository.UserRepository;
 
@@ -59,5 +60,12 @@ public class UserService {
         String token = jwtUtil.generateToken(user.getEmail());
 
         return new LoginResponse(token, user.getEmail());
+    }
+
+    public User profile(String email) {
+
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
     }
 }
