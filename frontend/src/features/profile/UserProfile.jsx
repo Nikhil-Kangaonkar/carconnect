@@ -1,39 +1,84 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
 import "./UserProfile.css";
 
 const UserProfile = () => {
+  const navigate = useNavigate();
+  const token = localStorage.getItem("token");
+
   const [user, setUser] = useState({
-    name: "User",
-    email: "user@example.com",
-    mobile: "+91 9876543210",
+    userName: "",
+    email: "",
+    mobileNumber: "",
   });
+
+  const [error, setError] = useState("");
+
+  // ✅ Fetch logged-in user from backend
+  useEffect(() => {
+    if (!token) {
+      navigate("/login");
+      return;
+    }
+
+    const fetchProfile = async () => {
+      try {
+        const response = await axios.get(
+          "http://localhost:8080/api/auth/profile",
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        setUser(response.data);
+      } catch (err) {
+        console.error(err);
+
+        if (err.response?.status === 401) {
+          localStorage.removeItem("token");
+          navigate("/login");
+        } else {
+          setError("Failed to load profile");
+        }
+      }
+    };
+
+    fetchProfile();
+  }, [token, navigate]);
 
   const handleProfileChange = (e) => {
     const { name, value } = e.target;
     setUser((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleProfileSubmit = (e) => {
-    e.preventDefault();
-    alert("Profile updated successfully!");
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    navigate("/login");
   };
 
   return (
     <div className="user-profile">
       <h2 className="user-profile__title">My Profile</h2>
 
-      <div className="user-profile__card">
-        <h3 className="user-profile__section-title">Profile Information</h3>
+      {error && <p className="error-message">{error}</p>}
 
-        <form className="user-profile__form" onSubmit={handleProfileSubmit}>
+      <div className="user-profile__card">
+        <h3 className="user-profile__section-title">
+          Profile Information
+        </h3>
+
+        <div className="user-profile__form">
           <div className="user-profile__field">
             <label>Name</label>
             <input
               type="text"
-              name="name"
-              value={user.name}
+              name="userName"
+              value={user.userName}
               onChange={handleProfileChange}
-              required
+              disabled
             />
           </div>
 
@@ -43,8 +88,7 @@ const UserProfile = () => {
               type="email"
               name="email"
               value={user.email}
-              onChange={handleProfileChange}
-              required
+              disabled
             />
           </div>
 
@@ -52,24 +96,18 @@ const UserProfile = () => {
             <label>Mobile Number</label>
             <input
               type="tel"
-              name="mobile"
-              value={user.mobile}
-              onChange={handleProfileChange}
-              placeholder="+91 9876543210"
-              required
+              name="mobileNumber"
+              value={user.mobileNumber}
+              disabled
             />
           </div>
-
-          <button type="submit" className="user-profile__btn user-profile__btn--save">
-            Save Changes
-          </button>
-        </form>
+        </div>
       </div>
 
       <div className="user-profile__logout">
         <button
           className="user-profile__btn user-profile__btn--logout"
-          onClick={() => alert("Logged out!")}
+          onClick={handleLogout}
         >
           Logout
         </button>
