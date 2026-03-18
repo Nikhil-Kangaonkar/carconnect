@@ -1,7 +1,7 @@
 import "./Cars.css";
 import Search from "./Search";
 import { useContext } from "react";
-import CarCard from "../../../components/common/CarCard/CardCard";
+import CarCard from "../../../components/common/CarCard/CarCard";
 import { CarContext } from "../../../context/CarContext";
 
 const Cars = () => {

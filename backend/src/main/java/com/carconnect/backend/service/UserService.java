@@ -49,7 +49,6 @@ public class UserService {
 
 
     public LoginResponse login(LoginRequest request) throws Exception {
-        
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new Exception("User not found"));
 
@@ -59,7 +58,12 @@ public class UserService {
 
         String token = jwtUtil.generateToken(user.getEmail());
 
-        return new LoginResponse(token, user.getEmail());
+        return new LoginResponse(
+            token,
+            user.getEmail(),
+            user.getUserName(),
+            user.getRole().name()
+        );
     }
 
     public User profile(String email) {

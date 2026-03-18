@@ -73,7 +73,11 @@ const SignIn = () => {
       localStorage.setItem("role", response.data.role);
 
       alert("Login successful");
-      navigate("/home");
+      if (response.data.role === "ADMIN") {
+        navigate("/admin/dashboard");
+      } else {
+        navigate("/home");
+      }
     } catch (error) {
       console.error(error);
 
@@ -84,6 +88,8 @@ const SignIn = () => {
       }
     }
   };
+
+  
 
   return (
     <AuthLayout>
