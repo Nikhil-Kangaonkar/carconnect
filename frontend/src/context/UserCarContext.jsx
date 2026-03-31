@@ -6,6 +6,16 @@ export const UserCarContext = createContext();
 export const UserCarProvider = ({ children }) => {
   const [userCars, setUserCars] = useState([]);
 
+  const setCars = (cars) => {
+    if (Array.isArray(cars)) {
+      setUserCars(cars);
+    } else if (cars) {
+      setUserCars([cars]);
+    } else {
+      setUserCars([]);
+    }
+  };
+
   const addCar = (car) => {
     setUserCars((prev) => [...prev, car]);
   };
@@ -22,7 +32,7 @@ export const UserCarProvider = ({ children }) => {
 
   return (
     <UserCarContext.Provider
-      value={{ userCars, addCar, updateCar, deleteCar }}
+      value={{ userCars, addCar, updateCar, deleteCar, setCars }}
     >
       {children}
     </UserCarContext.Provider>

@@ -45,6 +45,9 @@ public class SecurityConfig {
                         "/register"
                 ).permitAll()
 
+                // Allow uploaded files (images/PDFs) to load without authentication.
+                .requestMatchers("/uploads/**").permitAll()
+
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
 
                 .requestMatchers("/api/**").authenticated()

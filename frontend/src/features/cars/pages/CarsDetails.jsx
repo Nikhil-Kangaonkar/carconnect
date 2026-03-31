@@ -1,9 +1,8 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useContext } from "react";
-import { FaGasPump, FaCalendarAlt } from "react-icons/fa";
+import { FaGasPump, FaCalendarAlt, FaMapMarkerAlt } from "react-icons/fa";
 import { MdOutlineAirlineSeatReclineNormal } from "react-icons/md";
 import { TbAutomaticGearbox } from "react-icons/tb";
-import { GiSpeedometer } from "react-icons/gi";
 import { FiArrowRightCircle } from "react-icons/fi";
 import "./CarsDetails.css";
 import { CarContext } from "../../../context/CarContext";
@@ -38,20 +37,30 @@ const CarDetails = () => {
             <MdOutlineAirlineSeatReclineNormal /> {car.seats} Seats
           </div>
           <div>
-            <GiSpeedometer /> {car.mileage}
+            <FaMapMarkerAlt /> {car.location || "Location not available"}
           </div>
         </div>
 
         <h3 className="details-price">${car.price} / day</h3>
 
-        <button
-          className="proceed-btn"
-          onClick={() => navigate(`/booking/${car.id}`)}
-        >
-          <FaCalendarAlt />
-          Proceed to Booking
-          <FiArrowRightCircle />
-        </button>
+        <p className="details-description">
+          {car.description || "No description provided by the seller."}
+        </p>
+
+        {car.canRent ? (
+          <button
+            className="proceed-btn"
+            onClick={() => navigate(`/booking/${car.id}`)}
+          >
+            <FaCalendarAlt />
+            Proceed to Booking
+            <FiArrowRightCircle />
+          </button>
+        ) : (
+          <button className="proceed-btn disabled" disabled>
+            Booking not available for this car (Sell)
+          </button>
+        )}
       </div>
     </div>
   );

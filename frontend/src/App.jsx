@@ -16,6 +16,10 @@ import UserProfile from "./features/profile/UserProfile";
 
 import AdminLayout from "./admin/layout/AdminLayout";
 import Dashboard from "./admin/pages/Dashboard/Dashboard";
+import CarApprovals from "./admin/pages/CarApproval/CarApprovals";
+import CarManagement from "./admin/pages/CarManagement/CarManagement";
+import UserManagement from "./admin/pages/UserManagement/UserManagement";
+import AdminProfile from "./admin/pages/AdminProfile/AdminProfile";
 
 const App = () => {
   return (
@@ -56,6 +60,10 @@ const App = () => {
         }
       >
         <Route path="dashboard" element={<Dashboard />} />
+        <Route path="approvals" element={<CarApprovals />} />
+        <Route path="cars" element={<CarManagement />} />
+        <Route path="users" element={<UserManagement />} />
+        <Route path="profile" element={<AdminProfile />} />
       </Route>
 
       {/* Fallback */}

@@ -1,15 +1,12 @@
 import "./CarCard.css";
-import { FaGasPump } from "react-icons/fa";
+import { FaGasPump, FaMapMarkerAlt } from "react-icons/fa";
 import { MdOutlineAirlineSeatReclineNormal } from "react-icons/md";
 import { TbAutomaticGearbox } from "react-icons/tb";
-import { GiSpeedometer } from "react-icons/gi";
 import { FiHeart } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
-import { useBooking } from "../../../context/BookingContext";
 
 const CarCard = ({ car }) => {
   const navigate = useNavigate();
-  const { addBooking } = useBooking();
 
   const goToDetail = () => {
     navigate(`/cars/${car.id}`); // go to car detail page
@@ -17,8 +14,11 @@ const CarCard = ({ car }) => {
 
   const goToBooking = (e) => {
     e.stopPropagation(); // prevent triggering card click
-    addBooking(car); // 🔥 add car to booking list
-    navigate("/my-bookings");
+    if (!car.canRent) {
+      alert("Booking is available only for RENT cars.");
+      return;
+    }
+    navigate(`/booking/${car.id}`);
   };
 
   return (
@@ -40,6 +40,10 @@ const CarCard = ({ car }) => {
           <p>{car.type}</p>
         </div>
 
+        {car.description ? (
+          <p className="car-desc">{car.description}</p>
+        ) : null}
+
         {/* Specs 2x2 */}
         <div className="car-specs-grid">
           <div className="spec-item">
@@ -55,8 +59,8 @@ const CarCard = ({ car }) => {
             <span>{car.seats} Seats</span>
           </div>
           <div className="spec-item">
-            <GiSpeedometer />
-            <span>{car.mileage}</span>
+            <FaMapMarkerAlt />
+            <span>{car.location || "Location not available"}</span>
           </div>
         </div>
 
@@ -66,8 +70,13 @@ const CarCard = ({ car }) => {
             <span className="price">${car.price}</span>
             <span className="per-day">/ day</span>
           </div>
-          <button className="rent-btn" onClick={goToBooking}>
-            Rent Now
+          <button
+            className="rent-btn"
+            onClick={goToBooking}
+            disabled={!car.canRent}
+            title={!car.canRent ? "Booking available only for rental cars" : "Book this car"}
+          >
+            {!car.canRent ? "For Sale" : "Rent Now"}
           </button>
         </div>
       </div>

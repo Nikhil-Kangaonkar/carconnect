@@ -9,7 +9,7 @@ const Booking = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { cars } = useContext(CarContext);
-  const { addBooking } = useBooking
+  const { addBooking } = useBooking();
 
   const car = cars.find((c) => c.id.toString() === id);
 
@@ -18,6 +18,18 @@ const Booking = () => {
 
   if (!car) {
     return <h2 style={{ padding: "2rem" }}>Car not found</h2>;
+  }
+
+  if (!car.canRent) {
+    return (
+      <div className="booking-page">
+        <h2>Booking not available</h2>
+        <p style={{ padding: "0 2rem" }}>
+          This car is for sale only. Booking is available for rental cars
+          (rent/both).
+        </p>
+      </div>
+    );
   }
 
   const calculateDays = () => {
@@ -54,7 +66,13 @@ const Booking = () => {
       <h2>Booking Details</h2>
 
       <div className="booking-card">
+        {car.image ? (
+          <img src={car.image} alt={car.name} className="booking-image" />
+        ) : null}
         <h3>{car.name}</h3>
+        <p className="booking-subtitle">
+          {car.type} • {car.location || "Location not available"}
+        </p>
 
         <label>
           <FaCalendarAlt /> Start Date

@@ -1,5 +1,15 @@
 // context/CarContext.jsx
 import { createContext, useState, useEffect } from "react";
+import axios from "axios";
+
+const API_BASE = "http://localhost:8080";
+
+const toAbsoluteUrl = (url) => {
+  if (!url) return url;
+  if (url.startsWith("http://") || url.startsWith("https://")) return url;
+  if (url.startsWith("/")) return `${API_BASE}${url}`;
+  return `${API_BASE}/${url}`;
+};
 
 export const CarContext = createContext();
 
@@ -7,89 +17,88 @@ export const CarProvider = ({ children }) => {
   const [cars, setCars] = useState([]);
 
   useEffect(() => {
-    // Fetch from API or use mock data
-    const data = [
-      {
-        id: 1,
-        name: "Tesla Model S",
-        type: "Electric Sedan",
-        transmission: "Automatic",
-        fuel: "Electric",
-        seats: 5,
-        mileage: "15 km/l",
-        price: 120,
-        image: "https://i.pinimg.com/1200x/78/01/de/7801dee896fef0fa01020d95aa458b31.jpg",
-        ownerType: "rent",
-        isNew: true,
-      },
-      {
-        id: 2,
-        name: "BMW X5",
-        type: "SUV",
-        transmission: "Automatic",
-        fuel: "Petrol",
-        seats: 5,
-        mileage: "12 km/l",
-        price: 150,
-        image: "https://i.pinimg.com/736x/d9/5c/d0/d95cd04d85043401df2b957eeba934cd.jpg",
-        ownerType: "buy",
-        isNew: false,
-      },
-      {
-        id: 3,
-        name: "Audi A6",
-        type: "Sedan",
-        transmission: "Automatic",
-        fuel: "Diesel",
-        seats: 5,
-        mileage: "14 km/l",
-        price: 130,
-        image: "https://i.pinimg.com/736x/f9/66/3b/f9663b615f85256d1656d6db174e7dd9.jpg",
-        ownerType: "rent",
-        isNew: true,
-      },
-      {
-        id: 4,
-        name: "Ford Mustang",
-        type: "Coupe",
-        transmission: "Manual",
-        fuel: "Petrol",
-        seats: 4,
-        mileage: "10 km/l",
-        price: 200,
-        image: "https://i.pinimg.com/1200x/98/8e/99/988e99e2714bfda3185908429b61ccf7.jpg",
-        ownerType: "buy",
-        isNew: false,
-      },
-      {
-        id: 5,
-        name: "Mercedes-Benz GLE",
-        type: "SUV",
-        transmission: "Automatic",
-        fuel: "Hybrid",
-        seats: 5,
-        mileage: "13 km/l",
-        price: 180,
-        image: "https://i.pinimg.com/736x/82/21/98/82219876656cca3c03e3c6b15c8475c7.jpg",
-        ownerType: "rent",
-        isNew: true,
-      },
-      {
-        id: 6,
-        name: "Honda Civic",
-        type: "Sedan",
-        transmission: "Automatic",
-        fuel: "Petrol",
-        seats: 5,
-        mileage: "16 km/l",
-        price: 90,
-        image: "https://images.unsplash.com/photo-1617196034885-4c0e2d44d1a4",
-        ownerType: "buy",
-        isNew: false,
-      },
-    ];
+    let active = true;
 
-    setCars(data);
+    const fetchCars = async (token) => {
+      try {
+        const res = await axios.get(
+          "http://localhost:8080/api/cars/available",
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        // Backend already returns only Approved + available cars,
+        // so we just map everything we receive.
+        const mapped = (res.data || []).map((c) => {
+          const listingType = c.listingType || "";
+          const type =
+            listingType === "sell"
+              ? "Buy"
+              : listingType === "rent"
+              ? "Rent"
+              : "Rent or Buy";
+
+          const ownerType = listingType === "sell" ? "buy" : "rent";
+
+          const canRent = listingType === "rent" || listingType === "both";
+          const price = canRent ? c.rentPrice : c.price;
+
+          return {
+            id: c.id,
+            brand: c.brand,
+            name: c.name,
+            type,
+            listingType,
+            transmission: c.transmission,
+            fuel: c.fuel,
+            seats: c.seats,
+            model: c.model,
+            year: c.year,
+            registration: c.registration,
+            description: c.description,
+            city: c.city,
+            state: c.state,
+            location: [c.city, c.state].filter(Boolean).join(", "),
+            mileage: c.model || (c.year ? `${c.year} Model` : ""),
+            price: Number(price || 0),
+            image: toAbsoluteUrl(c.imageUrl),
+            ownerType,
+            canRent,
+            isNew: false,
+          };
+        });
+
+        if (active) setCars(mapped);
+      } catch (err) {
+        console.error("Failed to load available cars", err);
+        if (active) setCars([]);
+      }
+    };
+
+    const initialToken = localStorage.getItem("token");
+    if (initialToken) {
+      fetchCars(initialToken);
+      return () => {
+        active = false;
+      };
+    }
+
+    // If user logs in after initial render, token appears later.
+    // Poll briefly until token exists, then fetch once.
+    const interval = setInterval(() => {
+      const token = localStorage.getItem("token");
+      if (!token) return;
+      clearInterval(interval);
+      fetchCars(token);
+    }, 500);
+
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
   }, []);
 
   return <CarContext.Provider value={{ cars }}>{children}</CarContext.Provider>;
