@@ -70,6 +70,22 @@
     background: #0056b3;
 }
 
+.proceed-btn.disabled {
+    cursor: not-allowed;
+    background: #9ca3af !important;
+    opacity: 0.85;
+}
+
+.details-description {
+    color: #4b5563;
+    line-height: 1.5;
+    margin: 0 0 1.2rem 0;
+    background: #f9fafb;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+}
+
 /* Responsive */
 @media (max-width: 900px) {
     .car-details {

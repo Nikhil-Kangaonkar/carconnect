@@ -8,7 +8,7 @@ const MyBooking = () => {
 
   if (bookings.length === 0) {
     return (
-      <div className="booking-empty">
+      <div className="myBooking-empty">
         <MdOutlineDirectionsCar className="empty-icon" />
         <h2>No bookings yet</h2>
         <p>You haven't booked any cars. Start exploring and book your ride.</p>
@@ -18,20 +18,20 @@ const MyBooking = () => {
 
   return (
     <div className="my-bookings">
-      <h1 className="booking-title">My Bookings</h1>
+      <h1 className="myBooking-title">My Bookings</h1>
 
-      <div className="booking-list">
+      <div className="myBooking-list">
         {bookings.map((car) => (
-          <div className="booking-card" key={car.id}>
-            <div className="booking-image">
+          <div className="myBooking-card" key={car.id}>
+            <div className="myBooking-image">
               <img src={car.image} alt={car.name} />
             </div>
 
-            <div className="booking-info">
+            <div className="myBooking-info">
               <h3>{car.name}</h3>
-              <p className="booking-type">{car.type}</p>
+              <p className="myBooking-type">{car.type}</p>
 
-              <div className="booking-meta">
+              <div className="myBooking-meta">
                 <span>
                   <FaCalendarAlt />
                   {new Date(car.bookingDate).toLocaleDateString()}

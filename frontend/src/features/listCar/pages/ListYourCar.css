@@ -1,10 +1,10 @@
 .list-car-page {
-  max-width: 900px;
+  max-width: 1100px;
   margin: 20px auto;
   padding: 20px;
-  background: #f9f9f9;
+  background: linear-gradient(135deg, #f7f9fc 0%, #ffffff 60%);
   border-radius: 10px;
-  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
 }
 
 .list-header {
@@ -31,9 +31,9 @@
 }
 
 .car-form {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px 20px;
   margin-bottom: 20px;
   padding: 15px;
   border: 1px solid #ddd;
@@ -41,7 +41,30 @@
   background: #fff;
 }
 
-.car-form input {
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.form-group--full {
+  grid-column: 1 / -1;
+}
+
+.form-group label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #555;
+}
+
+.form-group small {
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+.car-form input,
+.car-form textarea,
+.car-form select {
   padding: 8px;
   border-radius: 5px;
   border: 1px solid #ccc;
@@ -57,6 +80,12 @@
   border-radius: 5px;
   object-fit: cover;
   border: 1px solid #ccc;
+}
+
+.form-error {
+  color: #e53935;
+  font-size: 0.9rem;
+  margin-top: 4px;
 }
 
 .form-actions {
@@ -84,6 +113,11 @@
 .car-table {
   width: 100%;
   border-collapse: collapse;
+  margin-top: 10px;
+  font-size: 0.9rem;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #ffffff;
 }
 
 .car-table th,
@@ -94,19 +128,53 @@
 }
 
 .car-table th {
-  background: #f0f0f0;
+  background: #0f172a;
+  color: #f9fafb;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.car-table tbody tr:nth-child(even) {
+  background-color: #fafafa;
+}
+
+.car-table tbody tr:hover {
+  background-color: #e0f2fe;
 }
 
 .actions button {
   margin-right: 5px;
-  background: none;
+  background: #0f172a;
   border: none;
   cursor: pointer;
+  color: #f9fafb;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.actions button:nth-child(2) {
+  background: #b91c1c;
+}
+
+.actions button:hover {
+  transform: translateY(-1px);
 }
 
 .status.pending {
-  color: orange;
-  font-weight: bold;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fffbeb;
+  color: #92400e;
+  font-weight: 600;
+  font-size: 0.78rem;
+  border: 1px solid #fed7aa;
 }
 
 .empty {

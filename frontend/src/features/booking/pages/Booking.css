@@ -22,6 +22,22 @@
     text-align: center;
 }
 
+.booking-image {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    border-radius: 14px;
+    margin-bottom: 14px;
+}
+
+.booking-subtitle {
+    text-align: center;
+    margin-top: -8px;
+    margin-bottom: 18px;
+    color: #6b7280;
+    font-size: 0.95rem;
+}
+
 .booking-card label {
     display: flex;
     flex-direction: column;

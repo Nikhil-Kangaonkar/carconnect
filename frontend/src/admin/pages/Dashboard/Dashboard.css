@@ -84,9 +84,17 @@
   margin-right: 6px;
   transition: all 0.2s ease;
 }
+.btn.view { background: #2563eb; color: #fff; }
 .btn.approve { background: #16a34a; color: #fff; }
 .btn.reject { background: #dc2626; color: #fff; }
 .btn:hover { opacity: 0.9; }
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  color: #6b7280;
+  padding: 26px 0;
+}
 
 /* Responsive */
 @media (max-width: 768px) {
