@@ -75,9 +75,9 @@ const CarApprovals = () => {
         }
       );
 
-      // Re-fetch to keep UI in sync.
       await fetchPendingCars();
       setSelectedCar(null);
+      window.dispatchEvent(new Event("carconnect-cars-updated"));
     } catch (err) {
       console.error(err);
       const msg =

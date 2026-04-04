@@ -39,6 +39,7 @@ const UserProfile = () => {
 
         if (err.response?.status === 401) {
           localStorage.removeItem("token");
+          window.dispatchEvent(new Event("carconnect-auth-change"));
           navigate("/login");
         } else {
           setError("Failed to load profile");
@@ -56,6 +57,7 @@ const UserProfile = () => {
 
   const handleLogout = () => {
     localStorage.removeItem("token");
+    window.dispatchEvent(new Event("carconnect-auth-change"));
     navigate("/login");
   };
 

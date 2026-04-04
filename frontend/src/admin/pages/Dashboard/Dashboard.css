@@ -56,6 +56,19 @@
   color: #111827;
 }
 
+.dashboard-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.dashboard-section-head h2 {
+  margin: 0;
+}
+
 /* Table */
 .dashboard-table {
   width: 100%;

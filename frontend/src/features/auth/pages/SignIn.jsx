@@ -71,6 +71,7 @@ const SignIn = () => {
       localStorage.setItem("userName", response.data.userName);
       localStorage.setItem("email", response.data.email);
       localStorage.setItem("role", response.data.role);
+      window.dispatchEvent(new Event("carconnect-auth-change"));
 
       alert("Login successful");
       if (response.data.role === "ADMIN") {

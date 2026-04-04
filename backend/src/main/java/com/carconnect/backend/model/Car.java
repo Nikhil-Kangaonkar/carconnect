@@ -35,7 +35,7 @@ public class Car {
     private String description;
     private String city;
     private String state;
-    private String listingType; // rent, sell, both
+    private String listingType; // rent, sell (legacy DB rows may still have "both")
     private String imageUrl;
     private String documentUrl;
     private String status; // Pending, Approved, Rejected
