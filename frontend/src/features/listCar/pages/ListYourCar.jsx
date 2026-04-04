@@ -28,7 +28,7 @@ const ListYourCar = () => {
     description: "",
     city: "",
     state: "",
-    listingType: "rent", // rent, sell, both
+    listingType: "rent", // rent | sell
     sellerEmail: "",
     image: null,
     document: null,
@@ -127,8 +127,8 @@ const ListYourCar = () => {
     const carId = editingCar?.id;
 
     const listingType = formData.listingType;
-    const requirePrice = listingType === "sell" || listingType === "both";
-    const requireRent = listingType === "rent" || listingType === "both";
+    const requirePrice = listingType === "sell";
+    const requireRent = listingType === "rent";
 
     if (
       !formData.brand ||
@@ -297,7 +297,8 @@ const ListYourCar = () => {
       description: car.description || "",
       city: car.city || "",
       state: car.state || "",
-      listingType: car.listingType || "rent",
+      listingType:
+        car.listingType === "both" ? "rent" : car.listingType || "rent",
       sellerEmail:
         car.sellerEmail || car.seller?.email || formData.sellerEmail || "",
       image: null,
@@ -399,7 +400,7 @@ const ListYourCar = () => {
             <label>Sale Price (₹)</label>
             <input
               name="price"
-              placeholder="If selling the car"
+              placeholder="If selling the car else 0 (₹)"
               value={formData.price || ""}
               onChange={handleChange}
               type="number"
@@ -409,7 +410,7 @@ const ListYourCar = () => {
             <label>Rent Price per day (₹)</label>
             <input
               name="rentPrice"
-              placeholder="If renting the car"
+              placeholder="If renting the car else 0 (₹)"
               value={formData.rentPrice || ""}
               onChange={handleChange}
               type="number"
@@ -460,7 +461,6 @@ const ListYourCar = () => {
             >
               <option value="rent">Rent</option>
               <option value="sell">Sell</option>
-              <option value="both">Both</option>
             </select>
           </div>
           <div className="form-group">

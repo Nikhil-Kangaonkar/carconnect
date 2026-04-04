@@ -7,6 +7,7 @@ const AdminTopbar = () => {
 
   const handleLogout = () => {
     localStorage.clear();
+    window.dispatchEvent(new Event("carconnect-auth-change"));
     navigate("/login", { replace: true });
   };
 

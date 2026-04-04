@@ -1,5 +1,4 @@
-
-import { useContext } from "react";
+import { useContext, useEffect } from "react";
 import "./Home.css";
 import FAQSection from "../components/FAQSection";
 import AboutSection from "../components/AboutSection";
@@ -9,13 +8,12 @@ import WelcomeHero from "../components/WelcomeHero";
 import Services from "../components/Services";
 import TrustSection from "../components/TrustSection";
 
-
 const Home = () => {
-  const { cars = [] } = useContext(CarContext) || {};
-  const context = useContext(CarContext);
-console.log("Context:", context);
+  const { cars = [], refreshCars } = useContext(CarContext) || {};
 
-  console.log("Home rendered");
+  useEffect(() => {
+    refreshCars?.();
+  }, [refreshCars]);
 
   return (
     <div className="home-page">

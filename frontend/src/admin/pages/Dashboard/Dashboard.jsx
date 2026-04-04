@@ -12,11 +12,23 @@ import "./Dashboard.css";
 
 const API_BASE = "http://localhost:8080";
 
+const fmtInr = (n) =>
+  `₹${Number(n ?? 0).toLocaleString("en-IN", {
+    maximumFractionDigits: 0,
+  })}`;
+
 const Dashboard = () => {
   const navigate = useNavigate();
   const [pendingCars, setPendingCars] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [userCount, setUserCount] = useState(0);
+  const [loadingPending, setLoadingPending] = useState(false);
+  const [statsLoading, setStatsLoading] = useState(false);
+  const [stats, setStats] = useState({
+    totalUsers: 0,
+    totalCars: 0,
+    rentalBookingsCount: 0,
+    totalRevenue: 0,
+    pendingCarApprovals: 0,
+  });
 
   useEffect(() => {
     const fetchPending = async () => {
@@ -24,7 +36,7 @@ const Dashboard = () => {
       if (!token) return;
 
       try {
-        setLoading(true);
+        setLoadingPending(true);
         const res = await axios.get(`${API_BASE}/api/admin/cars/pending`, {
           headers: { Authorization: `Bearer ${token}` },
         });
@@ -33,77 +45,86 @@ const Dashboard = () => {
         console.error("Failed to load pending approvals", err);
         setPendingCars([]);
       } finally {
-        setLoading(false);
+        setLoadingPending(false);
       }
     };
     fetchPending();
   }, []);
 
   useEffect(() => {
-    const fetchUsers = async () => {
+    const fetchStats = async () => {
       const token = localStorage.getItem("token");
       if (!token) return;
 
       try {
-        const res = await axios.get(`${API_BASE}/api/admin/users`, {
+        setStatsLoading(true);
+        const res = await axios.get(`${API_BASE}/api/admin/stats`, {
           headers: { Authorization: `Bearer ${token}` },
         });
-        // Count by using length (requested).
-        setUserCount((res.data || []).length);
+        const d = res.data || {};
+        setStats({
+          totalUsers: d.totalUsers ?? 0,
+          totalCars: d.totalCars ?? 0,
+          rentalBookingsCount: d.rentalBookingsCount ?? 0,
+          totalRevenue: d.totalRevenue ?? 0,
+          pendingCarApprovals: d.pendingCarApprovals ?? 0,
+        });
       } catch (err) {
-        console.error("Failed to load users count", err);
-        setUserCount(0);
+        console.error("Failed to load dashboard stats", err);
+      } finally {
+        setStatsLoading(false);
       }
     };
-    fetchUsers();
+    fetchStats();
   }, []);
 
-  const pendingCount = pendingCars.length;
-
-  const stats = useMemo(
+  const statCards = useMemo(
     () => [
       {
-        id: 1,
+        id: "users",
         icon: <FaUsers />,
-        value: userCount,
-        label: "Total Users (Role=USER)",
+        value: statsLoading ? "—" : stats.totalUsers,
+        label: "Total users",
         type: "info",
       },
       {
-        id: 2,
-        icon: <FaUsers />,
-        value: userCount,
-        label: "Logged-in Users",
+        id: "cars",
+        icon: <FaCar />,
+        value: statsLoading ? "—" : stats.totalCars,
+        label: "Total cars listed",
+        type: "info",
+      },
+      {
+        id: "rentals",
+        icon: <FaCarSide />,
+        value: statsLoading ? "—" : stats.rentalBookingsCount,
+        label: "Rental bookings",
         type: "success",
       },
-      { id: 3, icon: <FaUsers />, value: 0, label: "Blocked Users", type: "danger" },
-      { id: 4, icon: <FaCar />, value: 58, label: "Total Cars", type: "info" },
-      { id: 5, icon: <FaCarSide />, value: 24, label: "Cars Rented", type: "success" },
       {
-        id: 6,
+        id: "revenue",
         icon: <FaMoneyBillWave />,
-        value: "$12,540",
-        label: "Revenue",
+        value: statsLoading ? "—" : fmtInr(stats.totalRevenue),
+        label: "Total revenue (all bookings)",
         type: "success",
       },
       {
-        id: 7,
+        id: "pending",
         icon: <FaClipboardCheck />,
-        value: pendingCount,
-        label: "Pending Approvals",
+        value: statsLoading ? "—" : stats.pendingCarApprovals,
+        label: "Pending car approvals",
         type: "danger",
       },
     ],
-    [pendingCount, userCount]
+    [stats, statsLoading]
   );
 
   const limited = useMemo(() => pendingCars.slice(0, 3), [pendingCars]);
 
   return (
     <div className="dashboard-page">
-      {/* Stats Cards */}
       <div className="dashboard">
-        {stats.map((stat) => (
+        {statCards.map((stat) => (
           <div key={stat.id} className={`stat-card ${stat.type}`}>
             <div className="stat-icon">{stat.icon}</div>
             <div className="stat-content">
@@ -114,16 +135,19 @@ const Dashboard = () => {
         ))}
       </div>
 
-      {/* Pending Approvals Section */}
       <div className="dashboard-section">
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <h2>Pending Approvals</h2>
-          <button className="btn view" onClick={() => navigate("/admin/approvals")}>
+        <div className="dashboard-section-head">
+          <h2>Pending approvals</h2>
+          <button
+            type="button"
+            className="btn view"
+            onClick={() => navigate("/admin/approvals")}
+          >
             View all
           </button>
         </div>
 
-        {loading ? (
+        {loadingPending ? (
           <div className="empty-state">Loading...</div>
         ) : limited.length === 0 ? (
           <div className="empty-state">No pending approvals 🎉</div>
@@ -133,7 +157,7 @@ const Dashboard = () => {
               <tr>
                 <th>Seller</th>
                 <th>Car</th>
-                <th>Date Submitted</th>
+                <th>Date submitted</th>
                 <th>Shortcut</th>
               </tr>
             </thead>
@@ -147,12 +171,19 @@ const Dashboard = () => {
                     <small>{car.model}</small>
                   </td>
                   <td>
-                    {car.createdAt ? new Date(car.createdAt).toLocaleDateString() : "-"}
+                    {car.createdAt
+                      ? new Date(car.createdAt).toLocaleDateString()
+                      : "-"}
                   </td>
                   <td>
                     <button
+                      type="button"
                       className="btn approve"
-                      onClick={() => navigate("/admin/approvals", { state: { focusId: car.id } })}
+                      onClick={() =>
+                        navigate("/admin/approvals", {
+                          state: { focusId: car.id },
+                        })
+                      }
                     >
                       Open
                     </button>
