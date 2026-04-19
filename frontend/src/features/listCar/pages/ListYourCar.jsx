@@ -1,18 +1,24 @@
-import { useState, useContext, useEffect } from "react";
-import { FaPlus, FaEdit, FaTrash, FaCar } from "react-icons/fa";
+import { useState, useContext, useEffect, useMemo, useCallback } from "react";
+import { FaPlus, FaEdit, FaTrash, FaCar, FaTimes, FaUserCircle } from "react-icons/fa";
 import "./ListYourCar.css";
 import { UserCarContext } from "../../../context/UserCarContext";
 import axios from "axios";
 
+const API_BASE = "http://localhost:8080";
+
+const fmtRupee = (n) =>
+  `₹${Number(n ?? 0).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
+
 const ListYourCar = () => {
-  const { userCars, addCar, updateCar, deleteCar, setCars } =
-    useContext(UserCarContext);
+  const { userCars, deleteCar, setCars } = useContext(UserCarContext);
 
   const [showForm, setShowForm] = useState(false);
   const [editingIndex, setEditingIndex] = useState(null);
   const [preview, setPreview] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [sellerBookings, setSellerBookings] = useState([]);
+  const [bookingDetail, setBookingDetail] = useState(null);
 
   const [formData, setFormData] = useState({
     brand: "",
@@ -34,34 +40,44 @@ const ListYourCar = () => {
     document: null,
   });
 
-  useEffect(() => {
+  const refreshListings = useCallback(async () => {
     const storedEmail = localStorage.getItem("email") || "";
     setFormData((prev) => ({ ...prev, sellerEmail: storedEmail }));
 
-    if (!storedEmail) return;
-
     const token = localStorage.getItem("token");
-    if (!token) return;
+    if (!token || !storedEmail) return;
 
-    const fetchCars = async () => {
-      try {
-        const res = await axios.get(
-          "http://localhost:8080/api/cars/by-seller",
-          {
-            params: { sellerEmail: storedEmail },
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-        setCars(res.data || []);
-      } catch (err) {
-        console.error("Failed to load user cars", err);
-      }
-    };
+    try {
+      const [carsRes, bookRes] = await Promise.all([
+        axios.get(`${API_BASE}/api/cars/by-seller`, {
+          params: { sellerEmail: storedEmail },
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+        axios.get(`${API_BASE}/api/seller/bookings`, {
+          headers: { Authorization: `Bearer ${token}` },
+        }),
+      ]);
+      setCars(carsRes.data || []);
+      setSellerBookings(bookRes.data || []);
+    } catch (err) {
+      console.error("Failed to load listings or bookings", err);
+    }
+  }, [setCars]);
 
-    fetchCars();
-  }, []);
+  useEffect(() => {
+    refreshListings();
+  }, [refreshListings]);
+
+  const bookingByCarId = useMemo(() => {
+    const m = {};
+    for (const b of sellerBookings) {
+      const cid = b.carId;
+      if (cid == null) continue;
+      const prev = m[cid];
+      if (!prev || (b.bookingId ?? 0) > (prev.bookingId ?? 0)) m[cid] = b;
+    }
+    return m;
+  }, [sellerBookings]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -99,12 +115,12 @@ const ListYourCar = () => {
     }
 
     try {
-      await axios.delete(`http://localhost:8080/api/cars/${car.id}`, {
+      await axios.delete(`${API_BASE}/api/cars/${car.id}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
-      deleteCar(index);
+      await refreshListings();
     } catch (err) {
       console.error(err);
       setError(
@@ -216,7 +232,7 @@ const ListYourCar = () => {
       let response;
       if (isEditing && carId) {
         response = await axios.put(
-          `http://localhost:8080/api/cars/${carId}`,
+          `${API_BASE}/api/cars/${carId}`,
           jsonBody,
           {
             headers: {
@@ -227,28 +243,17 @@ const ListYourCar = () => {
         );
       } else {
         response = await axios.post(
-          "http://localhost:8080/api/cars/upload",
+          `${API_BASE}/api/cars/upload`,
           payload,
           {
             headers: {
               Authorization: `Bearer ${token}`,
-              // IMPORTANT: do not set Content-Type for FormData
             },
           }
         );
       }
 
-      const savedCar = {
-        ...response.data,
-        image: preview || response.data.imageUrl,
-      };
-
-      if (editingIndex !== null) {
-        updateCar(editingIndex, savedCar);
-        setEditingIndex(null);
-      } else {
-        addCar(savedCar);
-      }
+      setEditingIndex(null);
 
       setFormData((prev) => ({
         brand: "",
@@ -271,6 +276,7 @@ const ListYourCar = () => {
       }));
       setPreview(null);
       setShowForm(false);
+      await refreshListings();
     } catch (err) {
       console.error(err);
       setError(
@@ -522,45 +528,158 @@ const ListYourCar = () => {
             <th>Sale Price</th>
             <th>Rent Price</th>
             <th>Status</th>
+            <th>Booking</th>
             <th>Actions</th>
           </tr>
         </thead>
         <tbody>
           {!Array.isArray(userCars) || userCars.length === 0 ? (
             <tr>
-              <td colSpan="12" className="empty">
+              <td colSpan="13" className="empty">
                 No cars listed yet
               </td>
             </tr>
           ) : (
-            userCars.map((car, index) => (
-              <tr key={car.id ?? index}>
-                <td>{car.brand}</td>
-                <td>{car.name}</td>
-                <td>{car.model}</td>
-                <td>{car.year}</td>
-                <td>{car.registration}</td>
-                <td>{car.city}</td>
-                <td>{car.state}</td>
-                <td>{car.listingType}</td>
-                <td>{car.price}</td>
-                <td>{car.rentPrice}</td>
-                <td>
-                  <span className="status pending">{car.status}</span>
-                </td>
-                <td className="actions">
-                  <button onClick={() => handleEdit(index)}>
-                    <FaEdit />
-                  </button>
-                <button onClick={() => handleDelete(index)}>
-                    <FaTrash />
-                  </button>
-                </td>
-              </tr>
-            ))
+            userCars.map((car, index) => {
+              const booking = car.id != null ? bookingByCarId[car.id] : null;
+              const unavailable =
+                car.available === false || car.isAvailable === false;
+              const showCustomerBtn = Boolean(booking);
+
+              return (
+                <tr key={car.id ?? index}>
+                  <td>{car.brand}</td>
+                  <td>{car.name}</td>
+                  <td>{car.model}</td>
+                  <td>{car.year}</td>
+                  <td>{car.registration}</td>
+                  <td>{car.city}</td>
+                  <td>{car.state}</td>
+                  <td>{car.listingType}</td>
+                  <td>{car.price}</td>
+                  <td>{car.rentPrice}</td>
+                  <td>
+                    <span className="status pending">{car.status}</span>
+                  </td>
+                  <td className="booking-cell">
+                    {showCustomerBtn ? (
+                      <button
+                        type="button"
+                        className="btn-booking-detail"
+                        onClick={() => setBookingDetail(booking)}
+                      >
+                        {booking.bookingType === "RENT"
+                          ? "Rented — view renter"
+                          : "Sold — view buyer"}
+                      </button>
+                    ) : unavailable && !booking ? (
+                      <span className="booking-muted">Unavailable</span>
+                    ) : (
+                      <span className="booking-muted">—</span>
+                    )}
+                  </td>
+                  <td className="actions">
+                    <button
+                      type="button"
+                      title="Edit"
+                      onClick={() => handleEdit(index)}
+                    >
+                      <FaEdit />
+                    </button>
+                    <button
+                      type="button"
+                      title="Delete"
+                      onClick={() => handleDelete(index)}
+                    >
+                      <FaTrash />
+                    </button>
+                  </td>
+                </tr>
+              );
+            })
           )}
         </tbody>
       </table>
+
+      {bookingDetail ? (
+        <div
+          className="booking-modal-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="booking-modal-title"
+          onClick={() => setBookingDetail(null)}
+        >
+          <div
+            className="booking-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="booking-modal-header">
+              <h3 id="booking-modal-title">
+                <FaUserCircle />{" "}
+                {bookingDetail.bookingType === "RENT"
+                  ? "Renter details"
+                  : "Buyer details"}
+              </h3>
+              <button
+                type="button"
+                className="booking-modal-close"
+                onClick={() => setBookingDetail(null)}
+                aria-label="Close"
+              >
+                <FaTimes />
+              </button>
+            </div>
+            <div className="booking-modal-body">
+              <p className="booking-modal-car">
+                {bookingDetail.carBrand} {bookingDetail.carName}{" "}
+                <small>({bookingDetail.carModel})</small>
+              </p>
+              <dl className="booking-modal-dl">
+                <div>
+                  <dt>Name</dt>
+                  <dd>{bookingDetail.customerName || "—"}</dd>
+                </div>
+                <div>
+                  <dt>Email</dt>
+                  <dd>{bookingDetail.customerEmail || "—"}</dd>
+                </div>
+                <div>
+                  <dt>Mobile</dt>
+                  <dd>{bookingDetail.customerMobile || "—"}</dd>
+                </div>
+                <div>
+                  <dt>Deal type</dt>
+                  <dd>
+                    {bookingDetail.bookingType === "RENT"
+                      ? "Rental"
+                      : "Purchase"}
+                  </dd>
+                </div>
+                {bookingDetail.bookingType === "RENT" ? (
+                  <>
+                    <div>
+                      <dt>Start</dt>
+                      <dd>{bookingDetail.startDate || "—"}</dd>
+                    </div>
+                    <div>
+                      <dt>End</dt>
+                      <dd>{bookingDetail.endDate || "—"}</dd>
+                    </div>
+                  </>
+                ) : null}
+                <div>
+                  <dt>Total</dt>
+                  <dd>{fmtRupee(bookingDetail.totalPrice)}</dd>
+                </div>
+                <div>
+                  <dt>Booking status</dt>
+                  <dd>{bookingDetail.bookingStatus || "—"}</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 };
